@@ -157,13 +157,13 @@
                 <span v-else class="text-muted">N/A</span>
               </td>
               <td>
-                <button v-if="task.status!='running'" @click="downloadReport(task.start_time)" type="button" class="btn" :title="$t('lblDownload')">
+                <button v-if="task.status!='running'" @click="downloadReport(task)" type="button" class="btn" :title="$t('lblDownload')">
                   <i class="fa fa-download me-1 text-primary"></i>
                 </button>
-                <button v-if="task.status=='running'" @click="terminateTask(task.start_time)" type="button" class="btn" :title="$t('lblTerminate')">
+                <button v-if="task.status=='running'" @click="terminateTask(task)" type="button" class="btn" :title="$t('lblTerminate')">
                   <i class="fa fa-ban me-1 text-danger"></i>
                 </button>
-                <button @click="getStatus(task.start_time)" type="button" class="btn" :title="$t('lblInfo')">
+                <button @click="getStatus(task)" type="button" class="btn" :title="$t('lblInfo')">
                   <i class="fa fa-info-circle me-1 text-primary"></i>
                 </button>
               </td>
@@ -466,7 +466,7 @@ export default {
     async deleteSelectedTask() { // 照抄 deleteSelectedFile
       const selectedTask = this.tasks
         .filter(task => task.selected && task.status !== 'running')
-        .map(task => task.start_time)
+        .map(task => task.task_path)
       
       this.loading = true
       try {
@@ -495,18 +495,18 @@ export default {
     },
 
     // 下載 icon
-    async downloadReport(start_time) {
+    async downloadReport(task) {
       this.loading = true
       try {
         const response = await axios.post(`${process.env.VUE_APP_API_URL}/download-report`, {
-          task_dir: `model/${sessionStorage.getItem('username')}/${start_time}`,
+          task_dir: `model/${sessionStorage.getItem('username')}/${task.task_path}`,
         }, {
           responseType: 'blob'
         })
         const url = window.URL.createObjectURL(new Blob([response.data]))
         const link = document.createElement('a')
         link.href = url
-        link.setAttribute('download', `${start_time}.zip`)
+        link.setAttribute('download', `${task.task_id}.zip`)
         document.body.appendChild(link)
         link.click()
         link.remove()
@@ -520,14 +520,14 @@ export default {
     },
     
     // info icon
-    async getStatus(start_time) {
+    async getStatus(task) {
       this.loading = true
       try {
         const response = await axios.post(`${process.env.VUE_APP_API_URL}/get-status`, {
-          folder_path: `model/${sessionStorage.getItem('username')}/${start_time}`,
+          folder_path: `model/${sessionStorage.getItem('username')}/${task.task_path}`,
         })
         if (response.data.status == "success") {
-          this.modal.title = start_time
+          this.modal.title = task.start_time
           this.modal.content = response.data.data
           this.modal.icon = 'info'
           this.openModalNotification()
@@ -552,22 +552,22 @@ export default {
     },
 
     // ban icon
-    async terminateTask(start_time) {
+    async terminateTask(task) {
       this.loading = true
       try {
         const response = await axios.post(`${process.env.VUE_APP_API_URL}/terminate-task`, {
-          task_id: start_time,
+          task_id: task.task_id,
           username: sessionStorage.getItem('username')
         })
         if (response.data.status == "success") {
-          this.modal.title = start_time
-          this.modal.content = start_time + " " + this.$t('msgTerminated')
+          this.modal.title = task.start_time
+          this.modal.content = task.start_time + " " + this.$t('msgTerminated')
           this.modal.icon = 'success'
           this.openModalFinishDelete()
           this.loading = false
         } else if (response.data.status == "notRunning") {
-          this.modal.title = start_time
-          this.modal.content = start_time + " " + this.$t('msgNotRunning')
+          this.modal.title = task.start_time
+          this.modal.content = task.start_time + " " + this.$t('msgNotRunning')
           this.modal.icon = 'info'
           this.openModalFinishDelete()
           this.loading = false

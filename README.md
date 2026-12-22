@@ -94,6 +94,7 @@ start.bat 會開兩個終端機分別跑前後端，好了會自動開瀏覽器�
         test_utils.py / test_cli.py 資料前處理、輸出檔名、命令列參數錯誤
       integration/                  整合測試
         test_api_routes.py          Flask API：前端請求 → 組參數 → 啟動腳本 → 解析輸出 → 任務狀態
+        test_settings_task_paths.py 設定頁的一般與合成任務路徑及操作請求
         test_synthetic_pipeline.py  實際執行合成資料完整流程（CTGAN/TVAE/TabDDPM、分群、約束、TGANT）
         test_tabpfn_pipeline.py     實際執行 TabPFN 訓練（需權重，設 MLAS_RUN_TABPFN=1 才執行）
         test_regression_models.py   原系統回歸：讀取 test_all.bat 的 81 個案例執行（需 GPU）
