@@ -30,6 +30,7 @@ def collect_user_status(user_dir):
                     with open(syn_status_path, "r", encoding="utf-8") as f:
                         syn_data = json.load(f)
                     syn_data["task_id"] = syn_task_id
+                    syn_data["task_path"] = f"synthetic/{syn_task_id}"
                     result.append(syn_data)
                 except Exception as e:
                     print(json.dumps({
@@ -49,6 +50,7 @@ def collect_user_status(user_dir):
 
             # 加上 task_id
             data["task_id"] = task_id
+            data["task_path"] = task_id
             result.append(data)
 
         except Exception as e:

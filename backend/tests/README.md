@@ -9,11 +9,11 @@
 | 類型 | 數量 | 說明 |
 | --- | --- | --- |
 | 單元測試 | 197 | 擴充功能，約 20 秒 |
-| 整合測試（擴充功能） | 25 | API 14 個；實際訓練 11 個，約 5–6 分鐘 |
+| 整合測試（擴充功能） | 29 | API 14 個、設定頁任務 4 個；實際訓練 11 個，約 5–6 分鐘 |
 | 整合測試（原系統回歸） | 81 | 各模型訓練、評估、預測、堆疊學習 |
-| 合計 | 303 | |
+| 合計 | 307 | |
 
-全部 303 個已在開發環境（Windows、Python 3.11、GPU）通過。
+原有的 303 個已在開發環境（Windows、Python 3.11、GPU）通過。
 原系統回歸的 81 個在整合時發現 5 個原系統問題，修正後全部通過（見下方）。
 
 數量說明：pytest 以「參數化」把每個邊界值、每種運算子各算一個案例，
@@ -33,11 +33,12 @@
 | test_utils.py | 6 | 日期轉換、缺值與無限值補值、類別編碼、輸出檔名 |
 | test_cli.py | 3 | 參數不足、檔案格式不支援、生成器不支援時回傳錯誤 |
 
-### 整合測試（integration/，25 個）
+### 整合測試（integration/，29 個）
 
 | 檔案 | 數量 | 測什麼 |
 | --- | --- | --- |
 | test_api_routes.py | 14 | Flask API：/run-synthetic 的 21 個參數順序與預設值、約束 JSON、從套件雜訊中找出結果 JSON、失敗與終止處理、status.json 更新；/run-train-tabpfn 的選用參數；/download-synthetic |
+| test_settings_task_paths.py | 4 | 一般與合成任務的路徑、設定頁查看資訊、下載、刪除與終止請求 |
 | test_synthetic_pipeline.py | 9 | 實際執行 run_synthetic.py：CTGAN/TVAE 混合模式、分群模式、倍數寫法、欄位約束 100% 合規、TGANT 蒸餾、無標籤欄位、錯誤處理、TabDDPM |
 | test_tabpfn_pipeline.py | 2 | 實際執行 train_tabpfn.py（train_test_split、k_fold），需下載權重 |
 | test_regression_models.py | 81 | 讀取 test_all.bat 的案例執行：10 種模型的訓練（train_test_split、k_fold）、評估、檔案與手動輸入預測、堆疊學習。除結束碼外，也檢查輸出沒有 "status": "error" |
